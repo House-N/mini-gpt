@@ -1,0 +1,2 @@
+step,train_loss,val_loss,val_ppl,lr,tok_per_sec,elapsed_min
+200,4.0116,4.0023,54.72,2.40e-04,,3.8

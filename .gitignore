@@ -1,0 +1,12 @@
+data/
+__pycache__/
+*.pyc
+*.pt
+
+# runs 下只保留实验记录（metrics/csv/png），权重与临时文件不进仓库
+runs/**
+!runs/**/
+!runs/**/metrics.csv
+!runs/**/summary.csv
+!runs/**/*.csv
+!runs/**/*.png
