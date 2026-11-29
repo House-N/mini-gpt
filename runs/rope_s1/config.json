@@ -1,0 +1,12 @@
+{
+  "pos_encoding": "rope",
+  "n_kv_head": 8,
+  "norm": "rms",
+  "pre_ln": true,
+  "mlp": "gelu",
+  "n_layer": 6,
+  "n_head": 8,
+  "d_model": 384,
+  "block_size": 512,
+  "dropout": 0.0
+}
