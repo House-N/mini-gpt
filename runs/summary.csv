@@ -1,0 +1,4 @@
+experiment,n_seeds,val_loss_mean,val_loss_std,val_ppl_mean,val_ppl_std,token_budget,config
+alibi,1,1.5731,0.0000,4.82,0.00,164M,pos=alibi kv=8 norm=rms pre_ln=True mlp=gelu
+learned,1,1.6106,0.0000,5.01,0.00,164M,pos=learned kv=8 norm=rms pre_ln=True mlp=gelu
+rope,1,1.5667,0.0000,4.79,0.00,164M,pos=rope kv=8 norm=rms pre_ln=True mlp=gelu

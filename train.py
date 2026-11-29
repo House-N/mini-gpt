@@ -8,6 +8,7 @@
 """
 import argparse
 import csv
+import json
 import math
 import os
 import random
@@ -193,6 +194,10 @@ def main():
     if start_step == 0:
         with open(csv_path, "w", newline="") as f:
             csv.writer(f).writerow(["step", "train_loss", "val_loss", "val_ppl", "lr", "tok_per_sec", "elapsed_min"])
+        # 轻量配置随实验落盘：只下载 csv/png（不下几百 MB 权重）时，
+        # collect_results.py 也能从这里读出 config 列
+        with open(os.path.join(args.out_dir, "config.json"), "w") as jf:
+            json.dump(model.config_dict(), jf, ensure_ascii=False, indent=2)
 
     tokens_per_step = args.batch_size * args.block_size
     # 梯度累积：micro_batch × accum 步 == 有效 batch_size（数学等价，显存减半）

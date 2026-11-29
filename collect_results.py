@@ -43,12 +43,20 @@ def main():
             steps = int(row["step"])
         except (KeyError, ValueError):
             continue
+        # 冒烟测试步数很少（如 200 步），不属于正式消融，排除在汇总表外
+        if steps < 1000:
+            continue
         g = groups.setdefault(exp, {"losses": [], "ppls": [], "steps": [], "cfg": ""})
         g["losses"].append(loss)
         g["ppls"].append(ppl)
         g["steps"].append(steps)
         if not g["cfg"]:
-            ckpt = os.path.join(os.path.dirname(csv_path), "ckpt.pt")
+            # 优先从 ckpt.pt 读配置；若只下载了 csv/png（权重太大没下），
+            # 则回退到同目录轻量 config.json —— 让汇总表在未下权重的机器上也完整。
+            run_dir = os.path.dirname(csv_path)
+            cfg_line = ""
+            ckpt = os.path.join(run_dir, "ckpt.pt")
+            cfg_json = os.path.join(run_dir, "config.json")
             if os.path.exists(ckpt):
                 try:
                     import torch
@@ -58,9 +66,20 @@ def main():
                                 f"norm={cc['norm']} pre_ln={cc['pre_ln']} mlp={cc['mlp']}")
                     if c.get("lora_rank"):
                         cfg_line += f" lora_r={c['lora_rank']}"
-                    g["cfg"] = cfg_line
                 except Exception:
                     pass
+            if not cfg_line and os.path.exists(cfg_json):
+                try:
+                    import json
+                    with open(cfg_json) as jf:
+                        cc = json.load(jf)
+                    cfg_line = (f"pos={cc['pos_encoding']} kv={cc['n_kv_head']} "
+                                f"norm={cc['norm']} pre_ln={cc['pre_ln']} mlp={cc['mlp']}")
+                    if cc.get("lora_rank"):
+                        cfg_line += f" lora_r={cc['lora_rank']}"
+                except Exception:
+                    pass
+            g["cfg"] = cfg_line
 
     if not groups:
         raise SystemExit(f"[collect] {args.runs_dir} 下没有可汇总的 metrics.csv")

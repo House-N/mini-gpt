@@ -1,7 +1,31 @@
 # mini-GPT 消融实验
 
 从零实现并训练一个小型 decoder-only GPT，做位置编码 / 注意力变体 / LoRA 的系统消融，
-以及长上下文外推实验。配套文档见上级目录《两周AI实习冲刺计划.md》。
+以及长上下文外推实验。配套文档见上级目录《两周AI实习冲刺计划.md》《实验分析与结论.md》。
+
+## 已完成的实验结果（2026-11-29，AutoDL RTX 4090D）
+
+**消融表**（164M token/组，单 seed，同预算公平比较；数据见 `runs/summary.csv`）：
+
+| 实验 | val loss | val ppl | config |
+|---|---|---|---|
+| RoPE | **1.5667** | **4.79** | pos=rope kv=8 norm=rms pre_ln=True mlp=gelu |
+| ALiBi | 1.5731 | 4.82 | pos=alibi kv=8 norm=rms pre_ln=True mlp=gelu |
+| learned | 1.6106 | 5.01 | pos=learned kv=8 norm=rms pre_ln=True mlp=gelu |
+
+**长上下文外推**（只在 512 上训练，在更长长度上测 ppl；曲线见 `extrapolation_summary.png`）：
+
+| 长度 | RoPE | ALiBi | learned |
+|---|---|---|---|
+| 512 | 4.71 | 4.86 | 5.06 |
+| 768 | 5.67 | 4.68 | 无法外推 |
+| 1024 | 9.86 | 4.63 | 无法外推 |
+| 1536 | 20.04 | 4.75 | 无法外推 |
+| 2048 | 29.92 | 4.46 | 无法外推 |
+
+一句话结论：训练长度内三种编码接近（RoPE 略优）；超出训练长度后 RoPE 断崖退化、ALiBi 保持平稳、learned 无法外推。完整分析与结论边界见《实验分析与结论.md》。
+
+> 说明：目前完成的是 P0 的三种位置编码（单 seed）。下方"正式训练""LoRA"等小节是**已实现、待运行**的实验命令，不代表已出结论。
 
 ## 环境
 

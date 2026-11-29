@@ -53,7 +53,8 @@ def main():
             plt.plot(xs[:len(ys)], ys, marker="o", label=label)
         if dead is not None:
             plt.axvline(dead, linestyle=":", alpha=0.4)
-            plt.annotate(f"{label}: 无法外推(>{dead})", xy=(dead, plt.ylim()[1]),
+            # 用纯英文标注，避免在无中文字体的环境（如 AutoDL 镜像）里显示成方块
+            plt.annotate(f"{label}: cannot extrapolate (>{dead})", xy=(dead, plt.ylim()[1]),
                          rotation=90, fontsize=7, va="top", ha="right", alpha=0.7)
 
     plt.axvline(args.train_len, color="gray", linestyle="--", linewidth=1,
